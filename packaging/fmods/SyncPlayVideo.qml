@@ -15,7 +15,7 @@ Rectangle {
     property string videoPath: "file:///fs/tmpfs/syncplay-carplay.mp4"
     property string infoPath: "file:///fs/tmpfs/syncplay-carplay-info.txt"
     property string recordState: ""
-    property string summary: "Recherche d'une vidéo enregistrée…"
+    property string summary: "Looking for a recorded video…"
     property string notice: ""
 
     function field(text, name) {
@@ -31,15 +31,15 @@ Rectangle {
         recordState = field(text, "state")
         if (recordState === "recorded") {
             var seconds = (Number(field(text, "duration_ms")) / 1000).toFixed(1)
-            summary = "Vidéo CarPlay enregistrée : " + field(text, "frames") + " images, " +
+            summary = "CarPlay video recorded: " + field(text, "frames") + " pictures, " +
                       seconds + " s, " + field(text, "width") + "×" + field(text, "height") +
-                      " (profil H.264 " + field(text, "profile") + ")."
+                      " (H.264 profile " + field(text, "profile") + ")."
         } else if (recordState === "waiting" || recordState === "recording") {
-            summary = "Enregistrement en cours… Attends la fin du test dans le Moniteur."
+            summary = "Recording… Wait for the end of the test in the Monitor."
         } else if (recordState === "failed") {
-            summary = "L'enregistrement a échoué. Le rapport sur la clé dira pourquoi."
+            summary = "The recording failed. The report on the drive says why."
         } else {
-            summary = "Aucune vidéo. Fais d'abord le test SyncPlay avec l'iPhone, puis reviens ici."
+            summary = "No video. Run the SyncPlay test with the iPhone first, then come back here."
         }
     }
 
@@ -66,7 +66,7 @@ Rectangle {
     function play() {
         stopPlayback()
         if (recordState !== "recorded") {
-            notice = "Pas encore de vidéo à lire."
+            notice = "No video to play yet."
             return
         }
         notice = ""
@@ -125,7 +125,7 @@ Rectangle {
             onLoaded: item.start()
             onStatusChanged: {
                 if (status === Loader.Error)
-                    screen.notice = "Qt Multimedia n'a pas pu se charger."
+                    screen.notice = "Qt Multimedia could not be loaded."
             }
         }
 
@@ -153,7 +153,7 @@ Rectangle {
             spacing: 12
 
             Repeater {
-                model: ["Lire la vidéo CarPlay", "Arrêter"]
+                model: ["Play the CarPlay video", "Stop"]
                 Rectangle {
                     objectName: "videoControl" + index
                     width: index === 0 ? 260 : 140
@@ -174,7 +174,7 @@ Rectangle {
                                 screen.play()
                             } else {
                                 screen.stopPlayback()
-                                screen.notice = "Arrêté."
+                                screen.notice = "Stopped."
                             }
                         }
                     }

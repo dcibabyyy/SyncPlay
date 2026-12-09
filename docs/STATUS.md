@@ -1,6 +1,6 @@
 # Status
 
-Revision 64 (December 2026). This page summarizes the evidence from the development car. The detailed per-revision development log is not public because it contains car-specific reports. Older documents in `docs/` describe the original wireless plan; the wired path below is what works today.
+Revision 65 (December 2026). Revision 65 puts every on-screen text in English and adds the optional SyncPlay Monitor app. This page summarizes the evidence from the development car. The detailed per-revision development log is not public because it contains car-specific reports. Older documents in `docs/` describe the original wireless plan; the wired path below is what works today.
 
 ## Vehicle evidence
 

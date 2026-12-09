@@ -40,12 +40,13 @@ That second point was the key. If a PC or an Android tablet can be the CarPlay h
 
 ## Install (Custom Apps Loader app)
 
-1. Extract the release ZIP to the root of the empty USB drive. Add your `SyncPlayIdentity/` folder.
-2. **iPhone unplugged**, SYNC running, vehicle parked: insert the drive. The first insertion installs the **CarPlay** app into Custom Apps. Wait for the on-screen message, remove the drive and restart SYNC (hold Power + Seek Up until the screen goes black).
+1. Extract `SyncPlay-r65-carplay.zip` to the root of the empty USB drive. Add your `SyncPlayIdentity/` folder.
+   *Optional:* also extract `SyncPlay-r65-monitor.zip` onto the same drive to get the **SyncPlay Monitor** app (see below).
+2. **iPhone unplugged**, SYNC running, vehicle parked: insert the drive. The first insertion installs the **CarPlay** app (and the Monitor, if you added it) into Custom Apps. Wait for the on-screen message, remove the drive and restart SYNC (hold Power + Seek Up until the screen goes black).
 3. Insert the drive again and leave it in. Plug in the iPhone and tap **Trust** on the iPhone the first time. The drive creates `SyncPlayPair/`, which holds the pairing keys. Keep that folder private too.
 4. CarPlay opens. To leave, hold the top-left corner for 1.5 s, or unplug the iPhone.
 
-**Optional: no drive in the car.** Once step 3 works, create an empty file `SyncMyMod/install-service` on the drive. Insert it with the iPhone unplugged and wait for « CarPlay installé ». Then remove the drive and restart SYNC. The service then runs from `/fs/images/fmods_apps_data/SyncPlay` and survives restarts.
+**Optional: no drive in the car.** Once step 3 works, create an empty file `SyncMyMod/install-service` on the drive. Insert it with the iPhone unplugged and wait for "CarPlay service installed". Then remove the drive and restart SYNC. The service then runs from `/fs/images/fmods_apps_data/SyncPlay` and survives restarts.
 
 **Stop or uninstall.**
 - A drive with an empty `SyncPlay-disable` file at its root stops the service.
@@ -55,7 +56,16 @@ That second point was the key. If a PC or an Android tablet can be the CarPlay h
 
 Reports (`SyncPlay*.txt`) are written to the drive. They contain timings and states, never keys, addresses or screen content. Attach them when you report a problem.
 
-On-screen texts are in French for now. Translations are welcome.
+### SyncPlay Monitor (optional)
+
+A small Custom App that shows what SyncPlay is doing, so you never have to guess:
+- **Drive read. SyncPlay is running.** SYNC found the drive and the script started.
+- **Installing…**: leave the drive in and the iPhone unplugged.
+- **Installed. Restart SYNC now.**, with a yellow *SYNC restart needed* badge, tells you exactly when to restart. **Already up to date.** means no restart is needed.
+- iPhone steps: plug in, tap Trust, unlock, replug. It also tells you when CarPlay is running.
+- **File access: OK** at the bottom confirms that your SYNC lets apps read files.
+
+Open it from Custom Apps while the drive is in. It also works with the installed service.
 
 ## How it works
 
@@ -83,7 +93,7 @@ These are the open problems, roughly in order of impact. Detail and evidence are
 1. **CarPlay as a real Entertainment source.** Today CarPlay is a Custom App. We want a CarPlay tile in *Entertainment Sources*, next to AM/FM/SiriusXM/CD/Bluetooth, with proper **audio focus** and the steering-wheel SRC button. Knowledge of Ford's HMI QML (`/fs/mp/fordhmi/qml/hmimedia`) and its audio manager is needed.
 2. **Picture stutter.** Some sessions show NCM stream resyncs: damaged USB bulk reads and skipped bytes, which break pictures. We need someone who knows QNX `io-usb` / `libusbdi` bulk transfers on OMAP5.
 3. **Slow start when Ford grabs the iPhone first.** If `mm-ipod` claims the phone before SyncPlay does, the start takes about 15 s instead of 5 s. We need a clean way to keep `usblauncher` / `mm-ipod` off an iPhone that is about to do CarPlay.
-4. **Audio on the car.** Confirm that revision 64's PCM path is heard with each SYNC source selected, and measure clock drift.
+4. **Audio on the car.** Confirm that the PCM path (since revision 64) is heard with each SYNC source selected, and measure clock drift.
 5. **Other APIMs.** Testing on other Gen1 part numbers and SYNC versions, and on Gen2 if anyone is brave.
 6. **Wireless CarPlay.** This is the original goal. The research notes are in [docs/WIRELESS_TRANSPORT.md](docs/WIRELESS_TRANSPORT.md).
 

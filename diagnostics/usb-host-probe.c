@@ -2837,7 +2837,7 @@ static void screen_connected(long now);
 static void screen_receive(const uint8_t *data, size_t size, long now);
 
 /* Revision 28: the screen stream and its recording. The MP4 goes to RAM
- * (/fs/tmpfs) for the SyncPlay - Vidéo CarPlay app to replay; it is never
+ * (/fs/tmpfs) for the SyncPlay - Video CarPlay app to replay; it is never
  * written to the drive, and a restart erases it. */
 #ifndef SYNCPLAY_VIDEO_PATH
 #define SYNCPLAY_VIDEO_PATH "/fs/tmpfs/syncplay-carplay.mp4"
@@ -4686,7 +4686,7 @@ static void live_begin(long now)
     live_listen(now);
     player_listen(now);
     printf("airplay_live=open seconds:%d file:ram t_ms=%ld\n", SYNCPLAY_LIVE_SECONDS, now);
-    monitor_state_detail("direct", "Ouvre SyncPlay - CarPlay");
+    monitor_state_detail("direct", "Open the CarPlay app");
 }
 
 /* An answer from the iPhone on the event channel (to our commands). */
@@ -6821,14 +6821,14 @@ static int lockdown_pair_flow(void)
                 checkpoint("pair_pending");
             }
             monitor_state_detail("trust_iphone",
-                                 "Sur l'iPhone : touchez Se fier, puis entrez le code.");
+                                 "On the iPhone, tap Trust, then enter your passcode.");
         } else if (strcmp(error, "PasswordProtected") == 0) {
             if (locked++ == 0) {
                 printf("lockdown_pair=iphone_locked attempt=%u t_ms=%ld\n", attempt,
                        elapsed_since_start());
                 checkpoint("pair_locked");
             }
-            monitor_state_detail("unlock_iphone", "Deverrouillez l'iPhone.");
+            monitor_state_detail("unlock_iphone", "Unlock the iPhone.");
         } else {
             print_safe("lockdown_pair_error", error);
             printf("usb_probe_result=lockdown_pair_failed\n");
@@ -7080,7 +7080,7 @@ int main(int argc, char **argv)
         value = getenv("SYNCPLAY_AUDIO");
         audio_enabled = value != NULL && strcmp(value, "1") == 0;
     }
-    printf("usb_probe_mode=%s\nusb_probe_revision=64\n",
+    printf("usb_probe_mode=%s\nusb_probe_revision=65\n",
            ncm_mode ? "carkit_ncm" : control_mode ? "carkit_control" :
            authenticate ? "carkit_authenticate" : identify ? "carkit_identify" :
            iap2_mode ? "carkit_iap2" :

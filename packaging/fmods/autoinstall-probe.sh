@@ -65,7 +65,7 @@ case "$app_package" in
     monitor)
         app_id=com.syncplay.monitor
         app_folder=SyncPlayMonitor
-        app_name='SyncPlay - Moniteur'
+        app_name='SyncPlay Monitor'
         app_test='monitor'
         files='SyncPlayMonitor.qml Icon_active.png Icon_activepressed.png'
         usb_log="$script_dir/../SyncPlay-monitor-install.log"

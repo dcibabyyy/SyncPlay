@@ -16,19 +16,19 @@ Item {
     property int carHeight: 480
     property string problem: {
         if (videoSurface.status === Loader.Error)
-            return "La sortie vidéo n'a pas pu se charger."
+            return "The video output could not be loaded."
         if (player.error !== MediaPlayer.NoError)
-            return "Erreur du lecteur : " + (player.errorString || player.error)
+            return "Player error: " + (player.errorString || player.error)
         return ""
     }
     property string stateText: {
         switch (player.status) {
-        case MediaPlayer.Loading: return "ouverture"
-        case MediaPlayer.Buffering: return "tampon"
-        case MediaPlayer.Stalled: return "bloqué"
-        case MediaPlayer.Buffered: return "lecture " + (player.position / 1000).toFixed(0) + " s"
-        case MediaPlayer.EndOfMedia: return "fin du flux"
-        case MediaPlayer.InvalidMedia: return "média refusé"
+        case MediaPlayer.Loading: return "loading"
+        case MediaPlayer.Buffering: return "buffering"
+        case MediaPlayer.Stalled: return "stalled"
+        case MediaPlayer.Buffered: return "playing " + (player.position / 1000).toFixed(0) + " s"
+        case MediaPlayer.EndOfMedia: return "end of stream"
+        case MediaPlayer.InvalidMedia: return "media refused"
         }
         return "…"
     }
@@ -40,16 +40,16 @@ Item {
 
     function statusName() {
         switch (player.status) {
-        case MediaPlayer.NoMedia: return "aucun"
-        case MediaPlayer.Loading: return "ouverture"
-        case MediaPlayer.Loaded: return "ouvert"
-        case MediaPlayer.Buffering: return "tampon"
-        case MediaPlayer.Stalled: return "bloque"
-        case MediaPlayer.Buffered: return "lecture"
-        case MediaPlayer.EndOfMedia: return "fin"
-        case MediaPlayer.InvalidMedia: return "refuse"
+        case MediaPlayer.NoMedia: return "none"
+        case MediaPlayer.Loading: return "loading"
+        case MediaPlayer.Loaded: return "loaded"
+        case MediaPlayer.Buffering: return "buffering"
+        case MediaPlayer.Stalled: return "stalled"
+        case MediaPlayer.Buffered: return "playing"
+        case MediaPlayer.EndOfMedia: return "ended"
+        case MediaPlayer.InvalidMedia: return "refused"
         }
-        return "inconnu"
+        return "unknown"
     }
 
     function start() {
@@ -136,7 +136,7 @@ Item {
                 carplay.stopped()
         }
         onErrorChanged: {
-            carplay.playerEvent("erreur", player.error, player.errorString, player.position)
+            carplay.playerEvent("error", player.error, player.errorString, player.position)
             if (error !== MediaPlayer.NoError)
                 carplay.stopped()
         }

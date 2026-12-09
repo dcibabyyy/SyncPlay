@@ -13,31 +13,31 @@ Item {
     property int openSeconds: 0
     property string statusText: {
         if (videoSurface.status === Loader.Error)
-            return label + " : la sortie vidéo n'a pas pu se charger."
-        var text = label + " : " + statusName(player.status)
+            return label + ": the video output could not be loaded."
+        var text = label + ": " + statusName(player.status)
         if (player.error !== MediaPlayer.NoError)
-            text += ", erreur « " + (player.errorString || player.error) + " »"
+            text += ", error \"" + (player.errorString || player.error) + "\""
         if (player.status === MediaPlayer.Buffering || player.status === MediaPlayer.Stalled)
-            text += ", tampon " + Math.round(player.bufferProgress * 100) + " %"
+            text += ", buffer " + Math.round(player.bufferProgress * 100) + " %"
         text += ", position " + (player.position / 1000).toFixed(1) + " s"
-        text += ", ouvert depuis " + openSeconds + " s"
+        text += ", open for " + openSeconds + " s"
         if (player.playbackState === MediaPlayer.PlayingState && !player.hasVideo)
-            text += ", pas d'image"
+            text += ", no picture"
         return text + "."
     }
 
     function statusName(status) {
         switch (status) {
-        case MediaPlayer.NoMedia: return "pas de média"
-        case MediaPlayer.Loading: return "ouverture"
-        case MediaPlayer.Loaded: return "ouvert"
-        case MediaPlayer.Buffering: return "mise en tampon"
-        case MediaPlayer.Stalled: return "bloqué"
-        case MediaPlayer.Buffered: return "lecture"
-        case MediaPlayer.EndOfMedia: return "fin du flux"
-        case MediaPlayer.InvalidMedia: return "média refusé"
+        case MediaPlayer.NoMedia: return "no media"
+        case MediaPlayer.Loading: return "loading"
+        case MediaPlayer.Loaded: return "loaded"
+        case MediaPlayer.Buffering: return "buffering"
+        case MediaPlayer.Stalled: return "stalled"
+        case MediaPlayer.Buffered: return "playing"
+        case MediaPlayer.EndOfMedia: return "end of stream"
+        case MediaPlayer.InvalidMedia: return "media refused"
         }
-        return "état inconnu"
+        return "unknown state"
     }
 
     function start() {

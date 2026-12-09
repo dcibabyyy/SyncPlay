@@ -40,6 +40,27 @@ printf '%s\n' 'not a transport stream' > "$out/bogus.ts"
 printf '%s\n' state=recording frames=0 width=800 height=480 live=ready live_http=listening \
     live_port=7123 live_file=writing live_path=/tmp/syncplay-video-test/live.ts player=listening \
     > "$out/direct-info.txt"
+# Revision 65: status files for the Monitor, as the drive's script writes them.
+printf 'state=script_started
+detail=USB CarKit network
+run=1
+' > "$out/monitor-started.txt"
+printf 'state=finished
+detail=CarPlay service installed: remove the drive and restart SYNC (passed)
+run=1
+'     > "$out/monitor-installed.txt"
+printf 'state=finished
+detail=CarPlay service uninstalled: remove the drive and restart SYNC (passed)
+run=1
+'     > "$out/monitor-uninstalled.txt"
+printf 'state=finished
+detail=CarPlay is already up to date. Reports copied to the drive (passed)
+run=1
+'     > "$out/monitor-current.txt"
+printf 'state=trust_iphone
+detail=On the iPhone, tap Trust, then enter your passcode.
+run=1
+' > "$out/monitor-trust.txt"
 runner="$lib/qt5/bin/qmltestrunner"
 LD_LIBRARY_PATH="$lib:$qt/lib/x86_64-linux-gnu" \
 QT_PLUGIN_PATH="$lib/qt5/plugins" QML2_IMPORT_PATH="$lib/qt5/qml" \
@@ -55,3 +76,4 @@ GST_PLUGIN_SYSTEM_PATH="$lib/gstreamer-1.0" \
 GST_PLUGIN_SCANNER="$lib/gstreamer1.0/gstreamer-1.0/gst-plugin-scanner" \
 QT_QPA_PLATFORM=offscreen \
     "$runner" -input "$root/tests/qml/tst_carplay_app.qml"
+LD_LIBRARY_PATH="$lib:$qt/lib/x86_64-linux-gnu" QT_PLUGIN_PATH="$lib/qt5/plugins" QML2_IMPORT_PATH="$lib/qt5/qml" QT_QPA_PLATFORM=offscreen     "$runner" -input "$root/tests/qml/tst_monitor.qml"

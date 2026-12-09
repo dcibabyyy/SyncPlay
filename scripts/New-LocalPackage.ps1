@@ -87,7 +87,7 @@ if ($isNativeProbe) {
         # Since revision 13 the probe statically links the QNX SDK's OpenSSL
         # and GPL-3.0 code ported from DiPlay, so ship the license and notices.
         $usbProbe = [Text.Encoding]::ASCII.GetString($nativePayload['syncplay-qnx-usb-host-probe'])
-        if (!$usbProbe.Contains('usb_probe_revision=64')) { throw 'Rebuild the QNX USB host probe (revision 64).' }
+        if (!$usbProbe.Contains('usb_probe_revision=65')) { throw 'Rebuild the QNX USB host probe (revision 65).' }
         if ($Kind -eq 'fmods-usb-carkit-ncm') {
             $dceTest = [Text.Encoding]::ASCII.GetString($nativePayload['syncplay-qnx-dce-test'])
             if (!$dceTest.Contains('dce_test=started revision:64')) { throw 'Rebuild the QNX decoder test (revision 64).' }
@@ -101,6 +101,10 @@ if ($isNativeProbe) {
                 'carplay-app:packaging/fmods/autoinstall-probe.sh', 'carplay-app:packaging/fmods/SyncPlayCarPlay.qml',
                 'carplay-app:packaging/fmods/CarPlayScreen.qml', 'carplay-app:packaging/fmods/MediaVideoOutput.qml',
                 'carplay-app:packaging/fmods/CarPlay_Icon_active.png', 'carplay-app:packaging/fmods/CarPlay_Icon_activepressed.png',
+                # Revision 65: the optional SyncPlay Monitor (drive read, install
+                # progress, when to restart SYNC); its folder can be left out.
+                'monitor-app:packaging/fmods/autoinstall-probe.sh', 'monitor-app:packaging/fmods/SyncPlayMonitor.qml',
+                'monitor-app:packaging/fmods/Icon_active.png', 'monitor-app:packaging/fmods/Icon_activepressed.png',
                 'diagnostics/media-context.sh', 'diagnostics/lib-copy.sh',
                 # Revision 35: the decoder program and its synthetic clip; since r38 the
                 # program also runs as the direct player beside the probe (no dce-only).
@@ -200,18 +204,18 @@ $archiveName = switch ($Kind) {
     'fmods-bluetooth-api-report' { 'SyncPlay-fmods-ford-mapped-api-report.zip' }
     'fmods-btstack-report' { 'SyncPlay-fmods-btstack-clients-report.zip' }
     'fmods-wired-usb-report' { 'SyncPlay-fmods-wired-usb-report-r3.zip' }
-    'fmods-usb-inventory' { 'SyncPlay-fmods-usb-inventory-r64.zip' }
-    'fmods-usb-carplay-request' { 'SyncPlay-fmods-usb-carplay-request-r64.zip' }
-    'fmods-usb-carplay-select' { 'SyncPlay-fmods-usb-carplay-select-r64.zip' }
-    'fmods-usb-usbmux-query' { 'SyncPlay-fmods-usb-usbmux-query-r64.zip' }
-    'fmods-usb-takeover' { 'SyncPlay-fmods-usb-takeover-r64.zip' }
-    'fmods-usb-lockdown-pair' { 'SyncPlay-fmods-usb-lockdown-pair-r64.zip' }
-    'fmods-usb-lockdown-session' { 'SyncPlay-fmods-usb-lockdown-session-r64.zip' }
-    'fmods-usb-carkit-iap2' { 'SyncPlay-fmods-usb-carkit-iap2-r64.zip' }
-    'fmods-usb-carkit-identify' { 'SyncPlay-fmods-usb-carkit-identify-r64.zip' }
-    'fmods-usb-carkit-authenticate' { 'SyncPlay-fmods-usb-carkit-authenticate-r64.zip' }
-    'fmods-usb-carkit-control' { 'SyncPlay-fmods-usb-carkit-control-r64.zip' }
-    'fmods-usb-carkit-ncm' { 'SyncPlay-fmods-usb-carkit-ncm-r64.zip' }
+    'fmods-usb-inventory' { 'SyncPlay-fmods-usb-inventory-r65.zip' }
+    'fmods-usb-carplay-request' { 'SyncPlay-fmods-usb-carplay-request-r65.zip' }
+    'fmods-usb-carplay-select' { 'SyncPlay-fmods-usb-carplay-select-r65.zip' }
+    'fmods-usb-usbmux-query' { 'SyncPlay-fmods-usb-usbmux-query-r65.zip' }
+    'fmods-usb-takeover' { 'SyncPlay-fmods-usb-takeover-r65.zip' }
+    'fmods-usb-lockdown-pair' { 'SyncPlay-fmods-usb-lockdown-pair-r65.zip' }
+    'fmods-usb-lockdown-session' { 'SyncPlay-fmods-usb-lockdown-session-r65.zip' }
+    'fmods-usb-carkit-iap2' { 'SyncPlay-fmods-usb-carkit-iap2-r65.zip' }
+    'fmods-usb-carkit-identify' { 'SyncPlay-fmods-usb-carkit-identify-r65.zip' }
+    'fmods-usb-carkit-authenticate' { 'SyncPlay-fmods-usb-carkit-authenticate-r65.zip' }
+    'fmods-usb-carkit-control' { 'SyncPlay-fmods-usb-carkit-control-r65.zip' }
+    'fmods-usb-carkit-ncm' { 'SyncPlay-fmods-usb-carkit-ncm-r65.zip' }
     default { "SyncPlay-$Kind.zip" }
 }
 $destination = Join-Path $OutputDirectory $archiveName
@@ -225,7 +229,7 @@ try {
         try {
             $checksums = foreach ($path in $paths) {
                 $entryPath = $path
-                if ($path.StartsWith('video-app:') -or $path.StartsWith('live-app:') -or $path.StartsWith('carplay-app:')) {
+                if ($path.StartsWith('video-app:') -or $path.StartsWith('live-app:') -or $path.StartsWith('carplay-app:') -or $path.StartsWith('monitor-app:')) {
                     # Revision 28: SyncMyMod/video-app/ installs SyncPlay - Video CarPlay.
                     # Revision 29: SyncMyMod/live-app/ installs SyncPlay - CarPlay Direct.
                     # Revision 30: SyncMyMod/carplay-app/ installs SyncPlay - CarPlay.

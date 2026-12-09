@@ -18,7 +18,7 @@ Rectangle {
     property string host: "127.0.0.1"
     property string liveState: ""
     property string livePort: "7100"
-    property string summary: "En attente du test SyncPlay…"
+    property string summary: "Waiting for the SyncPlay test…"
     property string notice: ""
 
     function field(text, name) {
@@ -35,15 +35,15 @@ Rectangle {
         if (field(text, "live_port") !== "")
             livePort = field(text, "live_port")
         if (liveState === "ready") {
-            summary = "Direct disponible (" + field(text, "width") + "×" + field(text, "height") +
-                      "). Touche une source. Serveur : " +
-                      (field(text, "live_http") === "listening" ? "ouvert" : "fermé") +
-                      ", fichier : " + field(text, "live_file") + "."
+            summary = "Live available (" + field(text, "width") + "×" + field(text, "height") +
+                      "). Tap a source. Server: " +
+                      (field(text, "live_http") === "listening" ? "open" : "closed") +
+                      ", file: " + field(text, "live_file") + "."
         } else if (liveState === "ended") {
-            summary = "La session est finie. Refais le test SyncPlay pour un nouveau direct."
+            summary = "The session has ended. Run the SyncPlay test again for a new live view."
         } else {
-            summary = "En attente du test SyncPlay : branche la clé et l'iPhone, puis reviens ici " +
-                      "quand le Moniteur indique « direct »."
+            summary = "Waiting for the SyncPlay test: insert the drive and plug in the iPhone, then come back " +
+                      "when the Monitor says CarPlay is running."
         }
     }
 
@@ -78,7 +78,7 @@ Rectangle {
     function play(index) {
         stopPlayback()
         if (liveState !== "ready") {
-            notice = "Le direct n'est pas encore disponible."
+            notice = "The live view is not available yet."
             return
         }
         notice = ""
@@ -93,10 +93,10 @@ Rectangle {
 
     ListModel {
         id: routes
-        ListElement { name: "Direct réseau" }
-        ListElement { name: "Direct fichier" }
-        ListElement { name: "Direct H.264" }
-        ListElement { name: "Arrêter" }
+        ListElement { name: "Live network" }
+        ListElement { name: "Live file" }
+        ListElement { name: "Live H.264" }
+        ListElement { name: "Stop" }
     }
 
     Timer {
@@ -146,7 +146,7 @@ Rectangle {
             onLoaded: item.start()
             onStatusChanged: {
                 if (status === Loader.Error)
-                    screen.notice = "Qt Multimedia n'a pas pu se charger."
+                    screen.notice = "Qt Multimedia could not be loaded."
             }
         }
 
@@ -195,7 +195,7 @@ Rectangle {
                                 screen.play(index)
                             } else {
                                 screen.stopPlayback()
-                                screen.notice = "Arrêté."
+                                screen.notice = "Stopped."
                             }
                         }
                     }

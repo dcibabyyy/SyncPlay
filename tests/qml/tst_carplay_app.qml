@@ -54,7 +54,7 @@ Item {
         function test_waiting() {
             var window = createTemporaryObject(waiting, top)
             var notice = findChild(window, "carplayNotice")
-            tryVerify(function() { return notice.text.indexOf("CarPlay démarre") === 0 },
+            tryVerify(function() { return notice.text.indexOf("CarPlay is starting") === 0 },
                       3000, notice.text)
             compare(findChild(window, "carplayBackend").item, null)
         }

@@ -1446,7 +1446,7 @@ static void *live_app(void *argument)
     live_request(out, "/touch?p=0,0,400,240");
     live_request(out, "/touch?p=0,1,10,20;1,1,790,470");
     live_request(out, "/touch?p=bad");
-    live_request(out, "/event?s=lecture&c=0&p=1234&f=2&e=mmr%20ok%3A%20test");
+    live_request(out, "/event?s=playing&c=0&p=1234&f=2&e=mmr%20ok%3A%20test");
     live_request(out, "/live.ts");
     fclose(out);
     return NULL;

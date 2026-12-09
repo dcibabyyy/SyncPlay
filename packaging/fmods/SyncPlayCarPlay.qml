@@ -7,7 +7,7 @@ import QtQuick 2.0
 // sends a touch to the iPhone. The app plays the file full width with Qt
 // Multimedia (QNX mm-renderer, the route that showed CarPlay live in r29)
 // and forwards touches on the picture, in CarPlay pixels (800x480). The
-// video is never written to the drive. Texts are in French for the owner.
+// video is never written to the drive. Revision 65: texts in English.
 // Revision 31: every change of the player's status goes to the probe
 // (GET /event) so the report can explain a stop, and restarts back off
 // (1, 2, 4, then 8 s; at most 20; the count resets after 10 s of play).
@@ -43,7 +43,7 @@ Rectangle {
     property string livePort: "7100"
     property string liveState: ""
     property string liveFile: ""
-    property string notice: "CarPlay démarre…"   // revision 61: no test wording at start
+    property string notice: "CarPlay is starting…"   // revision 61: no test wording at start
     property bool starting: false
     property int restarts: 0
     property string fileName: ""
@@ -88,12 +88,12 @@ Rectangle {
             return
         }
         if (state === "ready" && direct) {
-            notice = "CarPlay direct : en attente de l'image…"
+            notice = "CarPlay: waiting for the picture…"
             stopPlayback()
             backend.setSource(Qt.resolvedUrl("CarPlayScreen.qml"), { "source": "", "playMedia": false })
             sendView(true)
         } else if (state === "ready") {
-            notice = "Ouverture de CarPlay…"
+            notice = "Opening CarPlay…"
             start()
         } else if (state === "ended") {
             notice = waitingText()
@@ -111,12 +111,12 @@ Rectangle {
         try {
             back()
         } catch (error) {
-            notice = "Pour quitter, utilise un bouton du SYNC."
+            notice = "To leave, use a SYNC button."
         }
     }
 
     // Revision 48: the drive's state, so the owner never needs the
-    // Moniteur: what to do or what is happening, in this app.
+    // Monitor: what to do or what is happening, in this app.
     property string statusPath: "file:///fs/tmpfs/syncplay-usb-status.txt"
     property string usbState: ""
     property string usbDetail: ""
@@ -125,30 +125,32 @@ Rectangle {
 
     function waitingText() {
         if (usbState === "waiting_iphone")
-            return "Branche ton iPhone."
+            return "Plug in your iPhone."
         if (usbState === "trust_iphone")
-            return "Sur l'iPhone, touche « Se fier » et entre ton code."
+            return "On the iPhone, tap “Trust” and enter your passcode."
         if (usbState === "unlock_iphone")
-            return "Déverrouille ton iPhone."
+            return "Unlock your iPhone."
         if (usbState === "replug_iphone")
-            return "Débranche puis rebranche l'iPhone."
+            return "Unplug and replug the iPhone."
         if (usbState === "direct")
-            return "CarPlay arrive…"
+            return "CarPlay is coming…"
         // Revision 63: an install drive ends in "finished" too; say so
         // instead of asking for a replug.
-        if (usbState === "finished" && usbDetail.indexOf("installe") >= 0)
-            return "CarPlay installé. Retire la clé et redémarre SYNC."
-        if (usbState === "finished" && usbDetail.indexOf("a jour") >= 0)
-            return "CarPlay est déjà à jour. Tu peux retirer la clé."
+        if (usbState === "finished" && usbDetail.indexOf("uninstalled") >= 0)
+            return "CarPlay removed. Remove the drive and restart SYNC."
+        if (usbState === "finished" && usbDetail.indexOf("installed") >= 0)
+            return "CarPlay installed. Remove the drive and restart SYNC."
+        if (usbState === "finished" && usbDetail.indexOf("up to date") >= 0)
+            return "CarPlay is already up to date. You can remove the drive."
         if (usbState === "finished")
-            return "CarPlay arrêté. Débranche puis rebranche l'iPhone."
+            return "CarPlay stopped. Unplug and replug the iPhone."
         if (usbState === "installing" || usbState === "service")
-            return "Installation en cours…"
+            return "Installing…"
         if (usbState !== "" && usbState !== "script_started")
-            return "Connexion à l'iPhone…"
+            return "Connecting to the iPhone…"
         // Revision 55: no status yet (SYNC just started): the installed
         // service is starting; no drive involved any more.
-        return "CarPlay démarre…"
+        return "CarPlay is starting…"
     }
 
     function pollStatus() {
@@ -207,14 +209,14 @@ Rectangle {
         if (starting || liveState !== "ready")
             return
         starting = true
-        notice = "Ouverture de CarPlay…"
+        notice = "Opening CarPlay…"
         var request = new XMLHttpRequest()
         request.onreadystatechange = function() {
             if (request.readyState !== XMLHttpRequest.DONE)
                 return
             screen.starting = false
             if (request.status === 503) {
-                screen.notice = "CarPlay se prépare…"
+                screen.notice = "CarPlay is getting ready…"
                 screen.playerStopped()
                 return
             }
@@ -222,7 +224,7 @@ Rectangle {
             if (file === "")
                 file = screen.liveFile
             if (file === "") {
-                screen.notice = "Le flux CarPlay n'est pas prêt (" + request.status + ")."
+                screen.notice = "The CarPlay stream is not ready (" + request.status + ")."
                 return
             }
             screen.play("file://" + file)
@@ -262,7 +264,7 @@ Rectangle {
             return
         }
         if (liveState === "ready" && !mp4Tested && recorded &&
-                (lastStatus === "refuse" || lastStatus === "erreur")) {
+                (lastStatus === "refused" || lastStatus === "error")) {
             startMp4Test()
             return
         }
@@ -279,7 +281,7 @@ Rectangle {
         mp4Running = false
         retry.stop()
         stopPlayback()
-        notice = "Vérification du lecteur…"
+        notice = "Checking the player…"
         mp4Delay.restart()
     }
 
@@ -296,7 +298,7 @@ Rectangle {
         mp4Running = false
         mp4Timer.stop()
         stopPlayback()
-        notice = "Ouverture de CarPlay…"
+        notice = "Opening CarPlay…"
         retry.interval = 1000
         retry.start()
     }
@@ -311,7 +313,7 @@ Rectangle {
             request.send()
         } catch (e) {
         }
-        if (status === "lecture")
+        if (status === "playing")
             playing.restart()
         else
             playing.stop()
@@ -446,7 +448,7 @@ Rectangle {
         }
         onStatusChanged: {
             if (status === Loader.Error)
-                screen.notice = "Qt Multimedia n'a pas pu se charger."
+                screen.notice = "Qt Multimedia could not be loaded."
         }
     }
 
@@ -478,7 +480,7 @@ Rectangle {
         y: 8
         color: "#6B7280"
         font.pixelSize: 12
-        text: "◤ 1,5 s : quitter"
+        text: "◤ 1.5 s: exit"
         visible: screen.liveState !== "ready"
     }
 
@@ -505,7 +507,7 @@ Rectangle {
         font.pixelSize: 11
         visible: false   // revision 55: the counter is for tests only
         text: "touches " + screen.touchesSent + (screen.touchErrors > 0 ?
-              " (erreurs " + screen.touchErrors + ")" : "") +
+              " (errors " + screen.touchErrors + ")" : "") +
               (backend.item ? " · " + backend.item.stateText : "")
     }
 }

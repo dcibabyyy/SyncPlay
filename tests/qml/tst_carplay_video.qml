@@ -34,24 +34,24 @@ Item {
         function test_no_recording() {
             var window = createTemporaryObject(empty, top)
             var summary = findChild(window, "videoSummary")
-            tryVerify(function() { return summary.text.indexOf("Aucune vidéo") === 0 }, 3000)
+            tryVerify(function() { return summary.text.indexOf("No video") === 0 }, 3000)
             mouseClick(findChild(window, "videoControl0"))
-            compare(findChild(window, "videoStatus").text, "Pas encore de vidéo à lire.")
+            compare(findChild(window, "videoStatus").text, "No video to play yet.")
         }
 
         function test_replay_recording() {
             var window = createTemporaryObject(app, top)
             var summary = findChild(window, "videoSummary")
-            tryVerify(function() { return summary.text.indexOf("Vidéo CarPlay enregistrée : 12 images") === 0 },
+            tryVerify(function() { return summary.text.indexOf("CarPlay video recorded: 12 pictures") === 0 },
                       3000, summary.text)
             verify(summary.text.indexOf("170×90") > 0, summary.text)
             mouseClick(findChild(window, "videoControl0"))
             var backend = findChild(window, "videoBackend")
             tryVerify(function() { return backend.item !== null }, 3000)
             tryVerify(function() { return backend.item.finished }, 8000, backend.item.statusText)
-            compare(backend.item.statusText.indexOf("Fin de la vidéo"), 0, backend.item.statusText)
+            compare(backend.item.statusText.indexOf("End of the video"), 0, backend.item.statusText)
             mouseClick(findChild(window, "videoControl1"))
-            compare(findChild(window, "videoStatus").text, "Arrêté.")
+            compare(findChild(window, "videoStatus").text, "Stopped.")
         }
     }
 }

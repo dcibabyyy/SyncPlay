@@ -104,13 +104,21 @@ Interpretation for the host-mode wired route. `usbdi_library=seen` with `io_usb_
 
 ## SyncPlay Monitor
 
-Install **SyncPlay-fmods-monitor.zip** (`./scripts/New-LocalPackage.ps1 -Kind fmods-monitor`) once, like the screen test. It adds **SyncPlay - Moniteur** to Custom Apps. Open it before any native USB test and keep it on screen. It reads `/fs/tmpfs/syncplay-usb-status.txt` twice a second and tells the owner, in French, when the test has started and when to plug in or replug the iPhone. It also says when to remove the drive and shows the last result line. On start it writes and reads back a file to confirm that this SYNC build lets apps read files. Remove it through Custom Apps Loader like any other app.
+Optional since revision 65. The CarPlay package carries `SyncMyMod/monitor-app/`; the first insertion installs **SyncPlay Monitor** in Custom Apps next to **CarPlay** (delete that folder from the drive to skip it). Open it while the drive is in. It reads `/fs/tmpfs/syncplay-usb-status.txt` (RAM, cleared when SYNC restarts) twice a second and says, in English:
+
+- whether SYNC read the drive (`Drive read. SyncPlay is running.`);
+- install progress (`Installing…`, with "do not plug in the iPhone");
+- when SYNC must be restarted (`Installed. Restart SYNC now.` with a yellow **SYNC restart needed** badge, or `SyncPlay service removed.`), or that nothing is needed (`Already up to date.`);
+- what the iPhone needs (plug in, Trust, unlock, replug) and when CarPlay runs;
+- `File access: OK` when this SYNC build lets apps read files at all.
+
+The installed service writes the same file, so the Monitor also works with no drive in the car. `./scripts/New-LocalPackage.ps1 -Kind fmods-monitor` still builds a stand-alone Monitor package.
 
 ## USB inventory and CarPlay request
 
 Build `artifacts/SyncPlay-qnx-usb-probe-build.zip` with `toolchain/build-usb-host-probe.sh` in the network-disabled QNX container. Then run `./scripts/New-LocalPackage.ps1 -Kind fmods-usb-inventory` and `-Kind fmods-usb-carplay-request`, each with `-QnxProbeArchive artifacts/SyncPlay-qnx-usb-probe-build.zip`. Both packages carry the same `syncplay-qnx-usb-host-probe` executable, which links the SDK's `libusbdi.a` statically and needs only `libc.so.3`.
 
-For all five (revision 11): park the vehicle and open **SyncPlay - Moniteur**. Insert the drive, reinserting it if the monitor does not show *Test démarré* within about ten seconds. Then follow the screen: plug in the iPhone when asked, replug it once if asked, and remove the drive when it says *Terminé*. The probe attaches from the USB insertion callback, at the same moment as Ford's drivers. Every report line is synced to the drive as it is written, and a watchdog ends the probe after 170 seconds.
+For all five (revision 11): park the vehicle and open **SyncPlay Monitor**. Insert the drive, reinserting it if the monitor does not show *Test démarré* within about ten seconds. Then follow the screen: plug in the iPhone when asked, replug it once if asked, and remove the drive when it says *Terminé*. The probe attaches from the USB insertion callback, at the same moment as Ford's drivers. Every report line is synced to the drive as it is written, and a watchdog ends the probe after 170 seconds.
 
 - **SyncPlay-fmods-usb-inventory-r11.zip** writes `SyncPlay-usb-inventory-report.txt`. The probe connects to `io-usb` as a client and attaches to the Apple device. It lists every configuration and interface alternate and reads two values: the active configuration with standard `GET_CONFIGURATION`, and the USB mode with the vendor IN `0x45` query that `usbmuxd` uses. It changes no device state. `apple_attach=failed` answers whether a second client can attach while Ford's driver holds the iPhone.
 - **SyncPlay-fmods-usb-carplay-request-r11.zip** writes `SyncPlay-usb-carplay-request-report.txt`. After the same inventory, it sends the CarPlay configuration request: vendor IN `0x52`, value 0, index 4, one byte. It then detaches and waits up to 15 seconds for the iPhone to re-enumerate, and lists the new configurations. `usb_probe_result=carplay_configuration_listed` means a configuration with USBMUX and NCM appeared through the original hub. The iPhone's current USB session restarts, so Ford's USB music or iPod connection drops. The probe never selects a configuration or opens a data pipe. **Unplug and replug the iPhone afterwards** so SYNC reconnects normally. DiPlay reports that a locked iPhone, iOS 12 and iOS 15 reject the request (`carplay_request=rejected`).

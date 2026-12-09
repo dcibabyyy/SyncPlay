@@ -190,7 +190,7 @@ PATH="$work/bin:$PATH" sh "$work/usb/SyncMyMod/autoinstall.sh" >/dev/null
 has 'video_app=installed'
 has 'result=video_app_installed_restart_sync'
 if grep -q 'probe_argument' "$report"; then echo 'the test ran on the install insertion' >&2; exit 1; fi
-grep -qx 'detail=video_app_installed : redemarre SYNC, rouvre le Moniteur, puis rebranche la cle (passed)' \
+grep -qx 'detail=video_app_installed: remove the drive, restart SYNC, then insert the drive again (passed)' \
     "$work/tmpfs/syncplay-usb-status.txt"
 test -d "$work/apps/apps/SyncPlayVideo"
 PATH="$work/bin:$PATH" sh "$work/usb/SyncMyMod/autoinstall.sh" >/dev/null
@@ -225,7 +225,7 @@ PATH="$work/bin:$PATH" sh "$work/usb/SyncMyMod/autoinstall.sh" >/dev/null
 has 'video_app=installed'
 has 'live_app=installed'
 has 'result=apps_installed_restart_sync'
-grep -qx 'detail=apps_installed : redemarre SYNC, rouvre le Moniteur, puis rebranche la cle (passed)' \
+grep -qx 'detail=apps_installed: remove the drive, restart SYNC, then insert the drive again (passed)' \
     "$work/tmpfs/syncplay-usb-status.txt"
 if grep -q 'probe_argument' "$report"; then echo 'the test ran on the install insertion' >&2; exit 1; fi
 rm -rf "$work/apps/apps/SyncPlayLive"
@@ -235,7 +235,7 @@ PATH="$work/bin:$PATH" sh "$work/usb/SyncMyMod/autoinstall.sh" >/dev/null
 has 'live_app=installed'
 has 'result=live_app_installed_restart_sync'
 if grep -q 'video_app=' "$report"; then echo 'the video app was installed again' >&2; exit 1; fi
-grep -qx 'detail=live_app_installed : redemarre SYNC, rouvre le Moniteur, puis rebranche la cle (passed)' \
+grep -qx 'detail=live_app_installed: remove the drive, restart SYNC, then insert the drive again (passed)' \
     "$work/tmpfs/syncplay-usb-status.txt"
 PATH="$work/bin:$PATH" sh "$work/usb/SyncMyMod/autoinstall.sh" >/dev/null
 has 'probe_argument=--carkit-ncm'

@@ -34,18 +34,18 @@ Item {
         function test_waiting() {
             var window = createTemporaryObject(waiting, top)
             var summary = findChild(window, "liveSummary")
-            tryVerify(function() { return summary.text.indexOf("En attente du test SyncPlay") === 0 },
+            tryVerify(function() { return summary.text.indexOf("Waiting for the SyncPlay test") === 0 },
                       3000, summary.text)
             mouseClick(findChild(window, "liveControl0"))
-            compare(findChild(window, "liveStatus").text, "Le direct n'est pas encore disponible.")
+            compare(findChild(window, "liveStatus").text, "The live view is not available yet.")
         }
 
         function test_routes() {
             var window = createTemporaryObject(live, top)
             var summary = findChild(window, "liveSummary")
-            tryVerify(function() { return summary.text.indexOf("Direct disponible (170×90)") === 0 },
+            tryVerify(function() { return summary.text.indexOf("Live available (170×90)") === 0 },
                       3000, summary.text)
-            verify(summary.text.indexOf("Serveur : ouvert") > 0, summary.text)
+            verify(summary.text.indexOf("Server: open") > 0, summary.text)
             compare(window.sourceFor(0), "http://127.0.0.1:7123/live.ts")
             compare(window.sourceFor(2), "http://127.0.0.1:7123/live.h264")
             mouseClick(findChild(window, "liveControl1"))
@@ -57,12 +57,12 @@ Item {
             // error the owner can read.
             tryVerify(function() {
                 var s = backend.item.statusText
-                return s.indexOf("fin du flux") > 0 || s.indexOf("erreur") > 0
+                return s.indexOf("end of stream") > 0 || s.indexOf("error") > 0
             }, 8000)
-            compare(backend.item.statusText.indexOf("Direct fichier : "), 0, backend.item.statusText)
-            verify(backend.item.statusText.indexOf("ouvert depuis") > 0, backend.item.statusText)
+            compare(backend.item.statusText.indexOf("Live file: "), 0, backend.item.statusText)
+            verify(backend.item.statusText.indexOf("open for") > 0, backend.item.statusText)
             mouseClick(findChild(window, "liveControl3"))
-            compare(findChild(window, "liveStatus").text, "Arrêté.")
+            compare(findChild(window, "liveStatus").text, "Stopped.")
         }
     }
 }

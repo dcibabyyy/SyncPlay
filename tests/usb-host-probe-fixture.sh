@@ -32,7 +32,7 @@ run accept --inventory
 test "$status" -eq 0
 has 'usb_probe_mode=inventory'
 has 'apple_attach=ok via=callback config=0x2 iface=0x0'
-has 'usb_probe_revision=64'
+has 'usb_probe_revision=65'
 has 'control_completion=callback'
 has 'before_product=0x12a8'
 has 'before_configurations=4'
@@ -228,7 +228,7 @@ rm -f "$work/monitor.txt"
 run_pair pair
 test "$status" -eq 0
 has 'usb_probe_mode=lockdown_pair'
-has 'usb_probe_revision=64'
+has 'usb_probe_revision=65'
 has 'pair_record_path=set'
 has 'pair_record=none'
 matches '^pair_random=ready source=[a-z]*$'
@@ -327,7 +327,7 @@ matches '^lockdown_pair=timeout attempts=[0-9]* pending=[0-9]* locked=0$'
 has 'usb_probe_result=lockdown_pair_timeout'
 test ! -e "$record"
 monitor_is trust_iphone
-grep -qx "detail=Sur l'iPhone : touchez Se fier, puis entrez le code." "$work/monitor.txt"
+grep -qx "detail=On the iPhone, tap Trust, then enter your passcode." "$work/monitor.txt"
 
 # Without a safe record path, pairing stops before touching USB.
 for bad in '' 'relative/path.plist' '/tmp/a;touch.plist'; do
@@ -490,7 +490,7 @@ rm -f "$record"
 run_identify pair
 test "$status" -eq 0
 has 'usb_probe_mode=carkit_identify'
-has 'usb_probe_revision=64'
+has 'usb_probe_revision=65'
 matches '^iap2_link=connected t_ms=[0-9]*$'
 matches '^identification=sent attempt=1 bytes=[0-9]* omitted=0 t_ms=[0-9]*$'
 matches '^identification=accepted attempt=1 t_ms=[0-9]*$'
@@ -563,7 +563,7 @@ rm -f "$record"
 run_auth pair
 test "$status" -eq 0
 has 'usb_probe_mode=carkit_authenticate'
-has 'usb_probe_revision=64'
+has 'usb_probe_revision=65'
 has 'identity_directory=set'
 matches '^identity=loaded certificate_bytes=[0-9]*$'
 matches '^identity_self_check=passed sign_ms=[0-9]*$'
@@ -644,7 +644,7 @@ rm -f "$record"
 run_control pair
 test "$status" -eq 0
 has 'usb_probe_mode=carkit_control'
-has 'usb_probe_revision=64'
+has 'usb_probe_revision=65'
 matches '^mfi_authentication=succeeded t_ms=[0-9]*$'
 matches '^control_power=sent current_ma=1000 charging=1 t_ms=[0-9]*$'
 has 'control_subscriptions=sent count=5 ids=0x5000,0x5200,0xae00,0x4157,0x4154'
@@ -689,7 +689,7 @@ rm -f "$record" "$work/drive/airplay-accessory.bin"
 run_ncm pair
 test "$status" -eq 0
 has 'usb_probe_mode=carkit_ncm'
-has 'usb_probe_revision=64'
+has 'usb_probe_revision=65'
 matches '^carplay_availability=received wired:1 '
 has 'ncm_control_attach=ok'
 has 'ncm_select_alternate=ok'
@@ -852,7 +852,7 @@ matches '^airplay_live_file_end=n:1 reason:replaced bytes:[1-9][0-9]* frames:12 
 matches '^airplay_live_file=n:2 why:idr catchup:1 catchup_bytes:[1-9][0-9]* free_kb:[0-9-]* t_ms=[0-9]*$'
 matches '^airplay_live_file_end=n:2 reason:closed bytes:[1-9][0-9]* frames:6 padded:[1-9][0-9]* age_ms:[1-9][0-9]* errno:0 t_ms=[0-9]*$'
 # Revision 31: the app's player events are printed (decoded, cleaned).
-matches '^airplay_app_event=n:1 status:lecture code:0 position_ms:1234 file:2 error:mmr_ok:_test t_ms=[0-9]*$'
+matches '^airplay_app_event=n:1 status:playing code:0 position_ms:1234 file:2 error:mmr_ok:_test t_ms=[0-9]*$'
 # Null packets pad the file: 256 kB at once after the key frame (revision
 # 33, as r31's live-2), then over time.
 test "$(wc -c < "$work/live-2.ts")" -gt 262144

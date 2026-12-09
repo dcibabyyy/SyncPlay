@@ -14,14 +14,14 @@ Item {
                             videoSurface.status === Loader.Error
     property string statusText: {
         if (videoSurface.status === Loader.Error)
-            return "La sortie vidéo n'a pas pu se charger."
+            return "The video output could not be loaded."
         if (player.error !== MediaPlayer.NoError || player.status === MediaPlayer.InvalidMedia)
-            return "Erreur du lecteur : " + (player.errorString || player.error)
+            return "Player error: " + (player.errorString || player.error)
         if (player.status === MediaPlayer.EndOfMedia)
-            return "Fin de la vidéo (" + player.duration + " ms)."
+            return "End of the video (" + player.duration + " ms)."
         if (player.playbackState === MediaPlayer.PlayingState)
-            return "Lecture : " + player.position + " / " + player.duration + " ms"
-        return "Ouverture de la vidéo…"
+            return "Playing: " + player.position + " / " + player.duration + " ms"
+        return "Opening the video…"
     }
 
     function start() {

@@ -27,7 +27,8 @@ stage=
 # full-screen live picture with touch. Only the apps whose installer is on
 # the drive are considered.
 custom_apps_root=/fs/mp/fordhmi/qml/hmicustomapps
-app_entries='video:SyncPlayVideo:com.syncplay.carplayvideo live:SyncPlayLive:com.syncplay.carplaylive carplay:SyncPlayCarPlay:com.syncplay.carplay'
+# Revision 65: monitor-app/ (optional) installs SyncPlay Monitor.
+app_entries='video:SyncPlayVideo:com.syncplay.carplayvideo live:SyncPlayLive:com.syncplay.carplaylive carplay:SyncPlayCarPlay:com.syncplay.carplay monitor:SyncPlayMonitor:com.syncplay.monitor'
 app_notes=
 
 case "$probe_kind" in
@@ -318,7 +319,7 @@ run_always_on() {
         # Revision 48: after a session the iPhone stays in CarPlay mode and
         # a new start fails until it is replugged (r47's drive run looped on
         # attach_failed); the app says so unless the iPhone was unplugged.
-        monitor_state "$next_state" "CarPlay : branche ou rebranche l'iPhone"
+        monitor_state "$next_state" "CarPlay: plug in or replug the iPhone"
         # Revision 60: the player waits for the probe as long as needed, so
         # it is kept across rounds that found no iPhone (r59 started and
         # killed one every 20 s, leaving gaps in which a replugged iPhone
@@ -578,7 +579,7 @@ if [ "$probe_kind" = usb_ncm ] && [ -z "$installed" ] && [ -z "$service_same" ] 
         ''|*[!0-9]*) ;;
         *) [ "$holder" != "$$" ] && kill "$holder" 2>/dev/null ;;
     esac
-    monitor_state installing "Installation de l'app CarPlay... ne branche pas l'iPhone"
+    monitor_state installing "Installing the CarPlay app... do not plug in the iPhone"
     show_status "SyncPlay: installing the CarPlay app. Do not plug in the iPhone."
 fi
 sleep 2
@@ -631,7 +632,7 @@ fi
 # current theme and HMI menu files to SyncPlayTheme/ (read-only).
 if [ "$probe_kind" = usb_ncm ] && [ -z "$installed" ] && [ -f "$script_dir/collect-theme" ] &&
    [ -f "$script_dir/theme-collect.sh" ]; then
-    monitor_state theme "SyncPlay : copie du theme actuel (lecture seule)..."
+    monitor_state theme "SyncPlay: copying the current theme (read-only)..."
     sh "$script_dir/theme-collect.sh" "$report_dir/SyncPlayTheme" > "$report_dir/SyncPlay-theme-report.txt" 2>&1 || :
     sync
 fi
@@ -640,12 +641,12 @@ if [ "$probe_kind" = usb_ncm ] && [ -z "$installed" ] && [ -f "$script_dir/servi
     service_action=install
     [ -f "$script_dir/uninstall-service" ] && service_action=uninstall
     if [ "$service_action" = install ] && [ -n "$service_same" ] && [ "$installed_count" -eq 0 ]; then
-        monitor_state finished "CarPlay est deja a jour. Rapports copies sur la cle (passed)"
+        monitor_state finished "CarPlay is already up to date. Reports copied to the drive (passed)"
         show_status "SyncPlay: CarPlay already up to date. Reports copied. Remove USB."
         exit 0
     fi
     service_report="$report_dir/SyncPlay-service-report.txt"
-    monitor_state service "SyncPlay : $service_action du service CarPlay..."
+    monitor_state service "SyncPlay: CarPlay service $service_action..."
     {
         for entry in $installed_apps; do printf '%s\n' "${entry%%:*}_app=${entry#*:}"; done
         sh "$script_dir/service-install.sh" "$service_action" "$script_dir"
@@ -653,13 +654,13 @@ if [ "$probe_kind" = usb_ncm ] && [ -z "$installed" ] && [ -f "$script_dir/servi
     service_status=$?
     sync
     if grep -q '^service=installed' "$service_report" 2>/dev/null; then
-        monitor_state finished "Service CarPlay installe : retire la cle et redemarre SYNC (passed)"
+        monitor_state finished "CarPlay service installed: remove the drive and restart SYNC (passed)"
         show_status "SyncPlay: CarPlay service installed. Remove USB and restart SYNC."
     elif grep -q '^service=removed' "$service_report" 2>/dev/null; then
-        monitor_state finished "Service CarPlay desinstalle : retire la cle et redemarre SYNC (passed)"
+        monitor_state finished "CarPlay service uninstalled: remove the drive and restart SYNC (passed)"
         show_status "SyncPlay: CarPlay service removed. Remove USB and restart SYNC."
     else
-        monitor_state finished "Service CarPlay : echec, voir SyncPlay-service-report.txt (stopped)"
+        monitor_state finished "CarPlay service: failed, see SyncPlay-service-report.txt (stopped)"
         show_status "SyncPlay: service $service_action failed. Remove USB and check the report."
     fi
     exit "$service_status"
@@ -674,7 +675,7 @@ if [ "$installed_count" -gt 0 ]; then
         printf '%s\n' "result=${name}_installed_restart_sync"
     } > "$report" 2>/dev/null || :
     sync
-    monitor_state finished "${name}_installed : redemarre SYNC, rouvre le Moniteur, puis rebranche la cle (passed)"
+    monitor_state finished "${name}_installed: remove the drive, restart SYNC, then insert the drive again (passed)"
     show_status "SyncPlay: app installed ($name). Remove USB and restart SYNC."
     exit 0
 fi
@@ -694,7 +695,7 @@ always_on=0
 [ "$probe_kind" = usb_ncm ] && [ -f "$script_dir/always-on" ] && always_on=1
 if [ "$probe_kind" = usb_ncm ] && [ -f "$script_dir/dce-only" ]; then
     dce_report="$report_dir/SyncPlay-dce-report.txt"
-    monitor_state dce_test "Test du decodeur video (environ 30 s)"
+    monitor_state dce_test "Testing the video decoder (about 30 s)"
     dce_exit=1
     dce_dir="$temp_root/syncplay-dce-$$"
     if [ -r "$payload/$dce_test" ] && [ -r "$script_dir/dce-clip.h264" ] &&
@@ -790,7 +791,7 @@ if ! cleanup >> "$report" 2>&1; then
     result=1
 fi
 sync
-# The Moniteur shows green only for a detail containing "completed" or
+# The Monitor shows green only for a detail containing "completed" or
 # "passed"; r24's airplay_request_received succeeded but showed red. Mark
 # the outcome from the exit status instead of relying on the result name.
 outcome=stopped
