@@ -1,0 +1,17 @@
+[
+  {"name":"DiPlay","repo":"shihabal3amri/DiPlay","ref":"32f00ff21790a4a57315f02714932d5d59fdfe54"},
+  {"name":"xcertplay","repo":"shilapi/xcertplay","ref":"1298fb35e29ee30e7bd849cb0e751b52aa22a13f"},
+  {"name":"OpenXPlay-Relay","repo":"OpenXPlay/OpenXPlay-Relay","ref":"cea2e16d661686e6e9a1bbbf63f310874d4cf51e"},
+  {"name":"OpenXPlay-Stream","repo":"OpenXPlay/OpenXPlay-Stream","ref":"5bedbd0713d6262c6f58cdbb75e31c2aaca2b598"},
+  {"name":"OpenXPlay-Stream-relay-pin","repo":"OpenXPlay/OpenXPlay-Stream","ref":"3f628726b91f0ccc2aadf21d37a18a1bc530b81b"},
+  {"name":"OpenXPlay-DiPlay","repo":"OpenXPlay/OpenXPlay-DiPlay","ref":"a49d21ba3308d7f74376eb940069969ea42de833"},
+  {"name":"OpenXPlay","repo":"OpenXPlay/OpenXPlay","ref":"5dddebc0d399ca9d17ec47be06b1b777b3565d26"},
+  {"name":"playport","repo":"youcci/playport","ref":"9a0882dd0ffe48e467b59d58b12d81391df55ade"},
+  {"name":"gcc","repo":"bigunclemax/gcc","ref":"a07570b654eb6e70adaf5af813b73799d94c9df8"},
+  {"name":"ford_s3_quake_mod","repo":"bigunclemax/ford_s3_quake_mod","ref":"6b649cb2e734b233df3a5d8460d212a5d185899c"},
+  {"name":"ford_s3_quake","repo":"bigunclemax/ford_s3_quake","ref":"bc1ba0f137036f28cb1721ae9ec162161792e3f7"},
+  {"name":"apim-asbuilt-decode","repo":"consp/apim-asbuilt-decode","ref":"32ac8742d10e8cc587224b87ebd629d288c2e2ee"},
+  {"name":"Syn3Updater","repo":"cyanlabs/Syn3Updater","ref":"7425ae26d109d8e1fce238a02597ae3fbe6cbc0e"},
+  {"name":"SyncRenovation","repo":"ig0ist/SyncRenovation","ref":"c21107138abed945af2872b002ae41d0c831fb7d"},
+  {"name":"sync3flash","repo":"bigunclemax/sync3flash","ref":"40fdd0fea35ae2dbd2734634690edc49b9d04b9f"}
+]

@@ -1,0 +1,21 @@
+# Implementation and verification roadmap
+
+| Gate | State | Next experiment and expected result |
+|---|---|---|
+| 0. Repository and hardware research | Audit delivered. Ford Bezel Diagnostics confirms assembly `GB5T-14G371-CFC` and hardware `GB5T-14G380-BC`. | Continue local work from this G-Series profile. Compare existing radio labels or OEM documentation if available. The current phase is read-only research and local development with the installed VMCU and calibration. [Hardware profile](HARDWARE_PROFILE.md) |
+| 1. Accessory authentication | The portable provider passed synthetic tests. The owner reports that the authorized identity passed five iAP2 MFi handshakes with an iPhone on Windows. | Build and validate a compatible QNX provider and integrate it with a proven APIM iAP2 transport. Evaluate an authorized Ford service if available. [Authentication analysis](AUTHENTICATION_ANALYSIS.md) |
+| 2. Toolchain | GCC 8.5.0 produced ARMv7 EABI5 QNX probes. The hello and network probes ran on the exact APIM. | Use the verified ABI to build the next native components. Validate their dependencies on the target separately. [QNX build record](QNX_TOOLCHAIN.md#local-qnx-cross-build) |
+| 3. Read-only target diagnostics | The USB collector completed on the vehicle. Its Bluetooth report did not record the effective UID of either launcher. | Establish privileges and collect further evidence only when needed to distinguish candidate Bluetooth interfaces. [Vehicle evidence](STATUS.md#vehicle-evidence) |
+| 4. Host proof of concept | Synthetic session VM passes contract tests. [Repository audit](../REPOSITORY_AUDIT.md) records actual upstream component runs. | Compare approved Linux/Android/Mac benches. Test discovery, pairing, transfer, phone dropout and cleanup when a legitimate provider is available. |
+| 5. Native graphics, touch, and media | Foreground QML, touch, return to Custom Apps, local H.264 and audible PCM passed on the 2016 G-Series with Loader 2.4. | Carry the verified foreground behavior forward. Measure sustained decoding, audio focus and OEM preemption during media integration. [Vehicle evidence](STATUS.md#vehicle-evidence) |
+| 6. Wireless integration | The APIM joins the iPhone's Personal Hotspot, but the HTTP test accepted no TCP connection from the hotspot host. The APIM exposes an HCI device and rejects the generic Bluetooth socket. Ford Bluetooth is connected. The iAP2 link codec passed host checks. | Identify a supported application interface for iAP2. Evaluate direct network alternatives independently. [Transport analysis](WIRELESS_TRANSPORT.md) |
+| 7. Media integration | Local H.264 and PCM passed. The decoder backend, live routing, microphone and RAM headroom are open. | Measure the available decode and compositor path, CPU/RAM headroom, audio categories, mic focus, touch and OEM restoration before simultaneous streaming. |
+| 8. SYNC UI | Bench probes exist. End-user controls pending proven transport and platform. | Bind connection/status, automatic reconnect preference, launch, exit, diagnostic and version controls to the verified application lifecycle. |
+| 9. Packaging | Bench-only development and diagnostic archives. Target deployment gated. | Validate compatibility refusal, owned-file manifest, checksums, minimal changes, scoped uninstall and rollback. |
+| 10. Physical acceptance | Pending | Pair the iPhone directly with the APIM by Bluetooth and Wi-Fi while the iPhone is unplugged and the original hub stays installed. Verify touch, music/navigation, Siri/mic, reconnect, OEM/camera priority and clean removal. |
+
+## Tests that need real devices
+
+- Discovery and setup. Record first discovery, cancellation, identity rejection, duplicate attempts and successful pairing on each approved reference host. Keep only redacted event summaries.
+- Session and media. Validate stable video cadence and coordinate mapping, music and navigation audio, Siri/calls and authorized mic input, then verify stream teardown on link loss.
+- Recovery and preemption. Exercise Wi-Fi and Bluetooth interruptions, phone disconnection, restarting the app, ignition/power cycles, camera and parking/UI priority, OEM audio restoration, and removal. Verify original hardware and normal OEM operation at the end.

@@ -1,0 +1,16 @@
+/upstream/
+/artifacts/
+/logs/
+/node_modules/
+/toolchain/local/
+/identity/
+/core/identity_blobs.h
+*.private.*
+# Lockdown pair records hold the host private keys; they live only on the owner's drive.
+/SyncPlayPair/
+*pair-record*.plist
+# The owner's MFi identity on the drive; never in the repository.
+/SyncPlayIdentity/
+# The AirPlay accessory identity (Ed25519 seed) lives only on the owner's drive.
+*airplay-accessory.bin*
+/SyncPlayLibs/

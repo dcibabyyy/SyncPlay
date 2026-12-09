@@ -1,0 +1,17 @@
+Keep the explicit QNX release suffix for Neutrino ARM EABI targets. GCC
+selects the ARM EABI target configuration and legacy alignment by suffix.
+
+--- a/config.sub
++++ b/config.sub
+@@ -1372,6 +1372,11 @@ case $os in
+ 	psos*)
+ 		os=psos
+ 		;;
++	qnx*eabi*)
++		if test "$kernel" != nto; then
++			os=qnx
++		fi
++		;;
+ 	qnx*)
+ 		os=qnx
+ 		;;
