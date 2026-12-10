@@ -6,6 +6,10 @@ SyncPlay is an independent research project. It is not affiliated with or endors
 
 > **Status: experimental and working on one car.** It has been tested on one 2016 Ford Edge (APIM `GB5T-14G371-CFC` / `GB5T-14G380-BC`, SYNC `3.4.23188`) with one iPhone. Other G-Series APIMs probably behave the same, but nobody has tested them yet. **Help is very welcome:** see [Help wanted](#help-wanted).
 
+![SyncPlay running CarPlay with Google Maps on a 2016 Ford Edge SYNC 3 Gen1 screen](docs/images/carplay-on-sync3.jpg)
+
+*CarPlay running natively on the stock SYNC 3 Gen1 screen of a 2016 Edge (street names blurred).*
+
 ## Why this exists
 
 My 2016 Edge has a first-generation SYNC 3. Ford never enabled CarPlay on these units without swapping the USB media hub for a newer CarPlay-capable one. That's $100+ for a part, plus the hassle, for something the APIM should be able to do on its own. I didn't want to buy another hub.
