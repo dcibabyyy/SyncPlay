@@ -114,7 +114,9 @@ finish() {
         fi
     fi
     if [ "$result" -eq 0 ]; then
-        if [ -d "${status_file%/*}" ]; then
+        # Revision 66: under the wrapper's FMods screen the wrapper owns the
+        # progress bar and the title line.
+        if [ -z "${SYNCPLAY_FMODS_SCREEN:-}" ] && [ -d "${status_file%/*}" ]; then
             printf '%s\n' 'PROGRESS 100' 2>/dev/null > "$status_file" || :
         fi
         status "SyncPlay: $app_test installed. Remove USB and restart SYNC."
@@ -122,8 +124,10 @@ finish() {
     exit "$result"
 }
 
-status "DEV $app_name v0.1"
-sleep 2
+if [ -z "${SYNCPLAY_FMODS_SCREEN:-}" ]; then
+    status "DEV $app_name v0.1"
+    sleep 2
+fi
 status "SyncPlay: checking Custom Apps Loader and $app_test files."
 grep -Fxq CUSTOM_APPS_LOADER "$installed_mods" ||
     fail 'Custom Apps Loader is missing. Installation stopped.'

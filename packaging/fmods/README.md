@@ -114,6 +114,12 @@ Optional since revision 65. The CarPlay package carries `SyncMyMod/monitor-app/`
 
 The installed service writes the same file, so the Monitor also works with no drive in the car. `./scripts/New-LocalPackage.ps1 -Kind fmods-monitor` still builds a stand-alone Monitor package.
 
+## FMods installer screen and audio source
+
+Since revision 66, an install drive (`install-service`, `uninstall-service`, or an app to install or update) starts FMods' `instutility` when FMods Tools provides it (3.2 and later). It is the progress screen of fmods.net's apps `autoinstall.sh` sample. It shows the drive's status lines with a progress bar, then the result or an `ERROR` line. Once the drive is removed it sends `REBOOT`, and SYNC restarts by itself. Drives that only run CarPlay, or are already up to date, never start it. Without `instutility` nothing changes, and you restart SYNC yourself.
+
+With audio on, CarPlay's first audio packet runs `srcvirtutility attach`, and the end of the session runs `detach`. This needs FMods Tools 3.3 or later; it is how Custom Apps get their sound. It is meant to make SYNC switch to CarPlay's sound the way it does for its own sources. To keep SYNC's current source instead, use an empty `SyncPlay-no-source` file at the drive root, or `no-source` beside the installed copy. The report lines are `audio_source_tool=` and `audio_source=`.
+
 ## USB inventory and CarPlay request
 
 Build `artifacts/SyncPlay-qnx-usb-probe-build.zip` with `toolchain/build-usb-host-probe.sh` in the network-disabled QNX container. Then run `./scripts/New-LocalPackage.ps1 -Kind fmods-usb-inventory` and `-Kind fmods-usb-carplay-request`, each with `-QnxProbeArchive artifacts/SyncPlay-qnx-usb-probe-build.zip`. Both packages carry the same `syncplay-qnx-usb-host-probe` executable, which links the SDK's `libusbdi.a` statically and needs only `libc.so.3`.

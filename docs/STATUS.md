@@ -1,6 +1,6 @@
 # Status
 
-Revision 65 (December 2026). Revision 65 puts every on-screen text in English and adds the optional SyncPlay Monitor app. This page summarizes the evidence from the development car. The detailed per-revision development log is not public because it contains car-specific reports. Older documents in `docs/` describe the original wireless plan; the wired path below is what works today.
+Revision 66 (December 2026). Revision 66 shows installs on FMods' progress screen, restarts SYNC by itself after an install, and switches SYNC to FMods' virtual audio source while CarPlay plays sound. Revision 65 put every on-screen text in English and added the optional SyncPlay Monitor app. This page summarizes the evidence from the development car. The detailed per-revision development log is not public because it contains car-specific reports. Older documents in `docs/` describe the original wireless plan; the wired path below is what works today.
 
 ## Vehicle evidence
 
@@ -19,6 +19,7 @@ Test car: 2016 Ford Edge Sport AWD. APIM assembly `GB5T-14G371-CFC`, hardware `G
 | Always-on drive mode, full screen | r46–r50 | Passed |
 | Installed service (no drive in the car) | r49–r62 | Passed |
 | CarPlay sound (48 kHz PCM to ALSA card 1 device 1) | r64 | **Not yet tested on the car** |
+| FMods installer screen, automatic restart, virtual audio source | r66 | **Not yet tested on the car** |
 
 ### Start time
 

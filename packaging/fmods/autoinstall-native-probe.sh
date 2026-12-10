@@ -134,9 +134,70 @@ monitor_state() {
         mv -f "$monitor_file.tmp" "$monitor_file" 2>/dev/null || :
 }
 
+# Revision 66: FMods' own tools, found in /fs/rwdata/dev (FMods Tools) or on
+# PATH; nothing is printed when one is missing.
+fmods_tool() {
+    for candidate in "/fs/rwdata/dev/$1" "$(command -v "$1" 2>/dev/null)"; do
+        if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+            printf '%s\n' "$candidate"
+            return 0
+        fi
+    done
+    return 1
+}
+
+# Revision 66: FMods' installer screen (instutility, FMods Tools 3.2 and
+# later, as fmods.net's apps autoinstall.sh sample): it shows the status
+# file's lines with a progress bar while the drive installs, an "ERROR" line
+# as an error, and "REBOOT" restarts SYNC. Started only on a drive that
+# installs or updates something; without instutility nothing changes.
+fmods_screen=
+fmods_screen_start() {
+    [ -z "$installed" ] && [ -z "$fmods_screen" ] || return 0
+    screen_tool=$(fmods_tool instutility) || return 0
+    "$screen_tool" > /dev/null 2>&1 &
+    fmods_screen=1
+    sleep 2
+    show_status "DEV SyncPlay r66 - native CarPlay for SYNC 3"
+}
+
+fmods_progress() {
+    [ -z "$fmods_screen" ] || show_status "PROGRESS $1"
+}
+
+# Ends an install drive: the result on FMods' screen, then, once the drive is
+# out, SYNC restarts by itself (FMods' REBOOT). Returns at once when the
+# screen is not up. It exits the script itself: once the drive is gone, no
+# further line of this script can be read from it.
+fmods_finish() {
+    [ -n "$fmods_screen" ] || return 0
+    if [ "$2" = ok ]; then
+        show_status 'PROGRESS 100'
+        show_status "$1"
+    else
+        show_status "ERROR $1"
+    fi
+    while [ -d "$script_dir" ]; do
+        sleep 1
+    done
+    show_status REBOOT
+    sleep 3
+    exit "$3"
+}
+
+# Revision 66: detach the FMods virtual audio source if a probe attached it
+# and did not reach its own end (the probe writes the flag after attach).
+audio_source_release() {
+    [ -f "$temp_root/syncplay-audio-source" ] || return 0
+    source_tool=$(fmods_tool srcvirtutility) && "$source_tool" detach > /dev/null 2>&1
+    rm -f "$temp_root/syncplay-audio-source"
+    printf '%s\n' 'audio_source=released_by_wrapper'
+}
+
 cleanup() {
     # Never leave Ford's USB launcher or iPod service paused.
     resume_oem
+    audio_source_release
     if [ -n "${always_lock:-}" ] && [ "$(cat "$always_lock" 2>/dev/null)" = "$$" ]; then
         rm -f "$always_lock"
     fi
@@ -342,12 +403,28 @@ run_always_on() {
         for drive in /fs/usb*; do
             [ -f "$drive/SyncPlay-no-audio" ] && audio_flag=0
         done
+        # Revision 66: with audio on, CarPlay's sound also switches SYNC to
+        # FMods' virtual audio source (srcvirtutility, FMods Tools 3.3 and
+        # later, the way Custom Apps get their sound) from the first audio
+        # packet to the end of the session. Off with the installed copy's
+        # no-source file or a drive with SyncPlay-no-source.
+        audio_source=
+        if [ "$audio_flag" -eq 1 ]; then
+            audio_source=$(fmods_tool srcvirtutility) || audio_source=
+            [ -f "$script_dir/../no-source" ] && audio_source=
+            for drive in /fs/usb*; do
+                [ -f "$drive/SyncPlay-no-source" ] && audio_source=
+            done
+        fi
+        printf 'audio_source_tool=%s\n' "${audio_source:-none}"
         round_start=$(wc -l < "$report" 2>/dev/null | tr -d ' ')
         case "$round_start" in ''|*[!0-9]*) round_start=0 ;; esac
         SYNCPLAY_ALWAYS_ON=1 SYNCPLAY_IDENTITY_DIR=$identity_dir SYNCPLAY_PAIR_RECORD=$pair_record \
             SYNCPLAY_PAUSE_HOOK=$pause_hook SYNCPLAY_PAUSE_STATE=$pause_state SYNCPLAY_PAUSE_SAFETY=0 \
-            SYNCPLAY_AUDIO=$audio_flag SYNCPLAY_PLAYER=1 "$stage/$usb_probe" "$1"
+            SYNCPLAY_AUDIO=$audio_flag SYNCPLAY_AUDIO_SOURCE=$audio_source SYNCPLAY_PLAYER=1 \
+            "$stage/$usb_probe" "$1"
         usb_status=$?
+        audio_source_release
         round_lines=$(tail -n "+$((round_start + 1))" "$report" 2>/dev/null)
         if [ "$audio_flag" -eq 1 ] && printf '%s\n' "$round_lines" | grep -q '^airplay_info=sent .*audio=pcm48k' &&
            ! printf '%s\n' "$round_lines" | grep -q '^airplay_screen_first_frame='; then
@@ -579,6 +656,8 @@ if [ "$probe_kind" = usb_ncm ] && [ -z "$installed" ] && [ -z "$service_same" ] 
         ''|*[!0-9]*) ;;
         *) [ "$holder" != "$$" ] && kill "$holder" 2>/dev/null ;;
     esac
+    fmods_screen_start
+    fmods_progress 10
     monitor_state installing "Installing the CarPlay app... do not plug in the iPhone"
     show_status "SyncPlay: installing the CarPlay app. Do not plug in the iPhone."
 fi
@@ -614,7 +693,10 @@ if [ "$probe_kind" = usb_ncm ]; then
             done
             [ -n "$action" ] || continue
         fi
-        if sh "$installer" > /dev/null 2>&1; then
+        fmods_screen_start
+        fmods_progress $((20 + installed_count * 10))
+        show_status "SyncPlay: installing the $tag app."
+        if SYNCPLAY_FMODS_SCREEN=$fmods_screen sh "$installer" > /dev/null 2>&1; then
             installed_apps="$installed_apps $tag:$action"
             installed_count=$((installed_count + 1))
         else
@@ -646,6 +728,7 @@ if [ "$probe_kind" = usb_ncm ] && [ -z "$installed" ] && [ -f "$script_dir/servi
         exit 0
     fi
     service_report="$report_dir/SyncPlay-service-report.txt"
+    fmods_progress 60
     monitor_state service "SyncPlay: CarPlay service $service_action..."
     {
         for entry in $installed_apps; do printf '%s\n' "${entry%%:*}_app=${entry#*:}"; done
@@ -655,12 +738,15 @@ if [ "$probe_kind" = usb_ncm ] && [ -z "$installed" ] && [ -f "$script_dir/servi
     sync
     if grep -q '^service=installed' "$service_report" 2>/dev/null; then
         monitor_state finished "CarPlay service installed: remove the drive and restart SYNC (passed)"
+        fmods_finish "CarPlay installed. Remove the USB drive: SYNC restarts by itself." ok "$service_status"
         show_status "SyncPlay: CarPlay service installed. Remove USB and restart SYNC."
     elif grep -q '^service=removed' "$service_report" 2>/dev/null; then
         monitor_state finished "CarPlay service uninstalled: remove the drive and restart SYNC (passed)"
+        fmods_finish "CarPlay removed. Remove the USB drive: SYNC restarts by itself." ok "$service_status"
         show_status "SyncPlay: CarPlay service removed. Remove USB and restart SYNC."
     else
         monitor_state finished "CarPlay service: failed, see SyncPlay-service-report.txt (stopped)"
+        fmods_finish "CarPlay $service_action failed: see SyncPlay-service-report.txt on the drive." error "$service_status"
         show_status "SyncPlay: service $service_action failed. Remove USB and check the report."
     fi
     exit "$service_status"
@@ -676,8 +762,21 @@ if [ "$installed_count" -gt 0 ]; then
     } > "$report" 2>/dev/null || :
     sync
     monitor_state finished "${name}_installed: remove the drive, restart SYNC, then insert the drive again (passed)"
+    fmods_finish "SyncPlay app installed. Remove the USB drive: SYNC restarts by itself." ok 0
     show_status "SyncPlay: app installed ($name). Remove USB and restart SYNC."
     exit 0
+fi
+# Revision 66: the installer screen is up but nothing was installed (every
+# app install failed): say so there rather than run a test under it.
+if [ -n "$fmods_screen" ]; then
+    {
+        printf '%s\n' 'SyncPlay app install failed.'
+        for note in $app_notes; do printf '%s\n' "$note"; done
+        printf '%s\n' 'result=apps_install_failed'
+    } > "$report" 2>/dev/null || :
+    sync
+    monitor_state finished "SyncPlay app install failed (stopped)"
+    fmods_finish "SyncPlay app install failed. Remove the USB drive." error 1
 fi
 # Revision 35: the direct decoder test. When the drive carries dce-only, the
 # insertion decodes the synthetic test clip with the APIM's hardware decoder

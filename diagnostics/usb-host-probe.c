@@ -5044,6 +5044,8 @@ static void audio_teardown(const struct airplay_request *r, long now)
     }
 }
 
+static void audio_source_attach(void);
+
 static void audio_on_datagram(const uint8_t *frame, size_t size)
 {
     static uint8_t record[6 + AUDIO_PAYLOAD_MAX];
@@ -5086,6 +5088,7 @@ static void audio_on_datagram(const uint8_t *frame, size_t size)
         printf("airplay_audio=first_packet slot:%d type:%d audio_type:%s bytes:%lu t_ms=%ld\n",
                slot, a->type, a->kind, (unsigned long)sealed, a->first_ms);
         checkpoint("airplay_audio");
+        audio_source_attach();
     }
     for (i = 0; i + 1 < sealed; i += 2) {
         uint8_t t = record[6 + i];
@@ -5101,6 +5104,70 @@ static void audio_on_datagram(const uint8_t *frame, size_t size)
     record[5] = (uint8_t)a->rate;
     if (player_enqueue('A', record, 6 + (sealed & ~(size_t)1), elapsed_since_start()) != 0)
         a->dropped++;
+}
+
+/* Revision 66: CarPlay as a SYNC audio source. FMods Tools 3.3 and later
+ * carry srcvirtutility, which gives Custom Apps their sound by attaching a
+ * virtual source; SYNCPLAY_AUDIO_SOURCE names it (set by the wrapper only
+ * when the tool exists and audio is on). The first audio packet of a session
+ * attaches it in the background, so the receive loop never waits; the end of
+ * the session detaches it. The flag file tells the wrapper to detach after a
+ * probe that did not reach its end. Only plain absolute paths are accepted. */
+#define AUDIO_SOURCE_FLAG "/fs/tmpfs/syncplay-audio-source"
+static int audio_source_requested;
+
+static const char *audio_source_tool(void)
+{
+    const char *tool = getenv("SYNCPLAY_AUDIO_SOURCE");
+    size_t i;
+
+    if (tool == NULL || tool[0] != '/' || strlen(tool) > 200)
+        return NULL;
+    for (i = 0; tool[i] != '\0'; i++) {
+        char c = tool[i];
+
+        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
+              c == '/' || c == '.' || c == '_' || c == '-'))
+            return NULL;
+    }
+    return tool;
+}
+
+static void audio_source_attach(void)
+{
+    const char *tool;
+    char command[512];
+    int status;
+
+    if (audio_source_requested)
+        return;
+    audio_source_requested = 1;
+    tool = audio_source_tool();
+    if (tool == NULL) {
+        printf("audio_source=off t_ms=%ld\n", elapsed_since_start());
+        return;
+    }
+    snprintf(command, sizeof(command), "(%s attach && : > %s) >/dev/null 2>&1 &", tool,
+             AUDIO_SOURCE_FLAG);
+    fflush(stdout);
+    status = system(command);
+    printf("audio_source=attach_requested status=%d t_ms=%ld\n", status, elapsed_since_start());
+}
+
+static void audio_source_detach(void)
+{
+    const char *tool = audio_source_tool();
+    char command[512];
+    int status;
+
+    if (!audio_source_requested || tool == NULL)
+        return;
+    snprintf(command, sizeof(command), "%s detach >/dev/null 2>&1; rm -f %s", tool,
+             AUDIO_SOURCE_FLAG);
+    fflush(stdout);
+    status = system(command);
+    audio_source_requested = 0;
+    printf("audio_source=detached status=%d t_ms=%ld\n", status, elapsed_since_start());
 }
 
 static void audio_summary(void)
@@ -6114,6 +6181,7 @@ static void print_ncm_summary(void)
            airplay_timing.responses, airplay_timing.peer_requests, airplay_timing.answered,
            (long)airplay_timing.rtt_min_us, (long)airplay_timing.rtt_max_us,
            (long)(airplay_timing.offset_us / 1000), airplay_timing.bad, airplay_timing.keep_alive);
+    audio_source_detach();
     audio_summary();
     printf("airplay_screen_summary=set_up:%d connected:%d configs:%lu frames:%lu idr:%lu bytes:%lu "
            "max_frame:%lu bad_frames:%lu others:%lu failed:%d first_to_last_ms:%ld "
@@ -7080,7 +7148,7 @@ int main(int argc, char **argv)
         value = getenv("SYNCPLAY_AUDIO");
         audio_enabled = value != NULL && strcmp(value, "1") == 0;
     }
-    printf("usb_probe_mode=%s\nusb_probe_revision=65\n",
+    printf("usb_probe_mode=%s\nusb_probe_revision=66\n",
            ncm_mode ? "carkit_ncm" : control_mode ? "carkit_control" :
            authenticate ? "carkit_authenticate" : identify ? "carkit_identify" :
            iap2_mode ? "carkit_iap2" :

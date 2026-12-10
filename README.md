@@ -44,18 +44,19 @@ That second point was the key. If a PC or an Android tablet can be the CarPlay h
 
 ## Install (Custom Apps Loader app)
 
-1. Extract `SyncPlay-r65-carplay.zip` to the root of the empty USB drive. Add your `SyncPlayIdentity/` folder.
-   *Optional:* also extract `SyncPlay-r65-monitor.zip` onto the same drive to get the **SyncPlay Monitor** app (see below).
-2. **iPhone unplugged**, SYNC running, vehicle parked: insert the drive. The first insertion installs the **CarPlay** app (and the Monitor, if you added it) into Custom Apps. Wait for the on-screen message, remove the drive and restart SYNC (hold Power + Seek Up until the screen goes black).
+1. Extract `SyncPlay-r66-carplay.zip` to the root of the empty USB drive. Add your `SyncPlayIdentity/` folder.
+   *Optional:* also extract `SyncPlay-r66-monitor.zip` onto the same drive to get the **SyncPlay Monitor** app (see below).
+2. **iPhone unplugged**, SYNC running, vehicle parked: insert the drive. The first insertion installs the **CarPlay** app (and the Monitor, if you added it) into Custom Apps. With FMods Tools 3.2 or later, FMods' progress screen shows the install; remove the drive when it says so and SYNC restarts by itself. With older FMods Tools, wait for the on-screen message, remove the drive and restart SYNC yourself (hold Power + Seek Up until the screen goes black).
 3. Insert the drive again and leave it in. Plug in the iPhone and tap **Trust** on the iPhone the first time. The drive creates `SyncPlayPair/`, which holds the pairing keys. Keep that folder private too.
 4. CarPlay opens. To leave, hold the top-left corner for 1.5 s, or unplug the iPhone.
 
-**Optional: no drive in the car.** Once step 3 works, create an empty file `SyncMyMod/install-service` on the drive. Insert it with the iPhone unplugged and wait for "CarPlay service installed". Then remove the drive and restart SYNC. The service then runs from `/fs/images/fmods_apps_data/SyncPlay` and survives restarts.
+**Optional: no drive in the car.** Once step 3 works, create an empty file `SyncMyMod/install-service` on the drive. Insert it with the iPhone unplugged and wait for "CarPlay installed". Then remove the drive; SYNC restarts by itself (older FMods Tools: restart it yourself). The service then runs from `/fs/images/fmods_apps_data/SyncPlay` and survives restarts.
 
 **Stop or uninstall.**
 - A drive with an empty `SyncPlay-disable` file at its root stops the service.
 - `SyncMyMod/uninstall-service` (instead of `install-service`) removes it completely.
 - `SyncPlay-no-audio` at the root turns the audio off.
+- `SyncPlay-no-source` at the root keeps SYNC's current audio source. By default, since revision 66, CarPlay's sound switches SYNC to FMods' virtual audio source (`srcvirtutility`, FMods Tools 3.3 or later).
 - The CarPlay tile is removed like any Custom App: long-press it.
 
 Reports (`SyncPlay*.txt`) are written to the drive. They contain timings and states, never keys, addresses or screen content. Attach them when you report a problem.

@@ -87,7 +87,7 @@ if ($isNativeProbe) {
         # Since revision 13 the probe statically links the QNX SDK's OpenSSL
         # and GPL-3.0 code ported from DiPlay, so ship the license and notices.
         $usbProbe = [Text.Encoding]::ASCII.GetString($nativePayload['syncplay-qnx-usb-host-probe'])
-        if (!$usbProbe.Contains('usb_probe_revision=65')) { throw 'Rebuild the QNX USB host probe (revision 65).' }
+        if (!$usbProbe.Contains('usb_probe_revision=66')) { throw 'Rebuild the QNX USB host probe (revision 66).' }
         if ($Kind -eq 'fmods-usb-carkit-ncm') {
             $dceTest = [Text.Encoding]::ASCII.GetString($nativePayload['syncplay-qnx-dce-test'])
             if (!$dceTest.Contains('dce_test=started revision:64')) { throw 'Rebuild the QNX decoder test (revision 64).' }
@@ -204,18 +204,18 @@ $archiveName = switch ($Kind) {
     'fmods-bluetooth-api-report' { 'SyncPlay-fmods-ford-mapped-api-report.zip' }
     'fmods-btstack-report' { 'SyncPlay-fmods-btstack-clients-report.zip' }
     'fmods-wired-usb-report' { 'SyncPlay-fmods-wired-usb-report-r3.zip' }
-    'fmods-usb-inventory' { 'SyncPlay-fmods-usb-inventory-r65.zip' }
-    'fmods-usb-carplay-request' { 'SyncPlay-fmods-usb-carplay-request-r65.zip' }
-    'fmods-usb-carplay-select' { 'SyncPlay-fmods-usb-carplay-select-r65.zip' }
-    'fmods-usb-usbmux-query' { 'SyncPlay-fmods-usb-usbmux-query-r65.zip' }
-    'fmods-usb-takeover' { 'SyncPlay-fmods-usb-takeover-r65.zip' }
-    'fmods-usb-lockdown-pair' { 'SyncPlay-fmods-usb-lockdown-pair-r65.zip' }
-    'fmods-usb-lockdown-session' { 'SyncPlay-fmods-usb-lockdown-session-r65.zip' }
-    'fmods-usb-carkit-iap2' { 'SyncPlay-fmods-usb-carkit-iap2-r65.zip' }
-    'fmods-usb-carkit-identify' { 'SyncPlay-fmods-usb-carkit-identify-r65.zip' }
-    'fmods-usb-carkit-authenticate' { 'SyncPlay-fmods-usb-carkit-authenticate-r65.zip' }
-    'fmods-usb-carkit-control' { 'SyncPlay-fmods-usb-carkit-control-r65.zip' }
-    'fmods-usb-carkit-ncm' { 'SyncPlay-fmods-usb-carkit-ncm-r65.zip' }
+    'fmods-usb-inventory' { 'SyncPlay-fmods-usb-inventory-r66.zip' }
+    'fmods-usb-carplay-request' { 'SyncPlay-fmods-usb-carplay-request-r66.zip' }
+    'fmods-usb-carplay-select' { 'SyncPlay-fmods-usb-carplay-select-r66.zip' }
+    'fmods-usb-usbmux-query' { 'SyncPlay-fmods-usb-usbmux-query-r66.zip' }
+    'fmods-usb-takeover' { 'SyncPlay-fmods-usb-takeover-r66.zip' }
+    'fmods-usb-lockdown-pair' { 'SyncPlay-fmods-usb-lockdown-pair-r66.zip' }
+    'fmods-usb-lockdown-session' { 'SyncPlay-fmods-usb-lockdown-session-r66.zip' }
+    'fmods-usb-carkit-iap2' { 'SyncPlay-fmods-usb-carkit-iap2-r66.zip' }
+    'fmods-usb-carkit-identify' { 'SyncPlay-fmods-usb-carkit-identify-r66.zip' }
+    'fmods-usb-carkit-authenticate' { 'SyncPlay-fmods-usb-carkit-authenticate-r66.zip' }
+    'fmods-usb-carkit-control' { 'SyncPlay-fmods-usb-carkit-control-r66.zip' }
+    'fmods-usb-carkit-ncm' { 'SyncPlay-fmods-usb-carkit-ncm-r66.zip' }
     default { "SyncPlay-$Kind.zip" }
 }
 $destination = Join-Path $OutputDirectory $archiveName

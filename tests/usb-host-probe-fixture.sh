@@ -32,7 +32,7 @@ run accept --inventory
 test "$status" -eq 0
 has 'usb_probe_mode=inventory'
 has 'apple_attach=ok via=callback config=0x2 iface=0x0'
-has 'usb_probe_revision=65'
+has 'usb_probe_revision=66'
 has 'control_completion=callback'
 has 'before_product=0x12a8'
 has 'before_configurations=4'
@@ -228,7 +228,7 @@ rm -f "$work/monitor.txt"
 run_pair pair
 test "$status" -eq 0
 has 'usb_probe_mode=lockdown_pair'
-has 'usb_probe_revision=65'
+has 'usb_probe_revision=66'
 has 'pair_record_path=set'
 has 'pair_record=none'
 matches '^pair_random=ready source=[a-z]*$'
@@ -490,7 +490,7 @@ rm -f "$record"
 run_identify pair
 test "$status" -eq 0
 has 'usb_probe_mode=carkit_identify'
-has 'usb_probe_revision=65'
+has 'usb_probe_revision=66'
 matches '^iap2_link=connected t_ms=[0-9]*$'
 matches '^identification=sent attempt=1 bytes=[0-9]* omitted=0 t_ms=[0-9]*$'
 matches '^identification=accepted attempt=1 t_ms=[0-9]*$'
@@ -563,7 +563,7 @@ rm -f "$record"
 run_auth pair
 test "$status" -eq 0
 has 'usb_probe_mode=carkit_authenticate'
-has 'usb_probe_revision=65'
+has 'usb_probe_revision=66'
 has 'identity_directory=set'
 matches '^identity=loaded certificate_bytes=[0-9]*$'
 matches '^identity_self_check=passed sign_ms=[0-9]*$'
@@ -644,7 +644,7 @@ rm -f "$record"
 run_control pair
 test "$status" -eq 0
 has 'usb_probe_mode=carkit_control'
-has 'usb_probe_revision=65'
+has 'usb_probe_revision=66'
 matches '^mfi_authentication=succeeded t_ms=[0-9]*$'
 matches '^control_power=sent current_ma=1000 charging=1 t_ms=[0-9]*$'
 has 'control_subscriptions=sent count=5 ids=0x5000,0x5200,0xae00,0x4157,0x4154'
@@ -689,7 +689,7 @@ rm -f "$record" "$work/drive/airplay-accessory.bin"
 run_ncm pair
 test "$status" -eq 0
 has 'usb_probe_mode=carkit_ncm'
-has 'usb_probe_revision=65'
+has 'usb_probe_revision=66'
 matches '^carplay_availability=received wired:1 '
 has 'ncm_control_attach=ok'
 has 'ncm_select_alternate=ok'
